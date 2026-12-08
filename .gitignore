@@ -1,0 +1,8 @@
+# Amplify 本地后端机密与构建产物，绝不能进仓库
+.secrets/
+.amplify/
+node_modules/
+
+# 临时文件
+*.tmp
+.DS_Store

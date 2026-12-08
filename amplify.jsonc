@@ -1,0 +1,22 @@
+// DFW 华人商家政策速递存档站 —— AWS Amplify Gen 3 配置
+//
+// 注意：`aws amplifygen3 create` / `local init` / `local backend add` 这几个命令
+// 会重写本文件并去掉注释。改动配置前先备份；以 CLI 在有凭证的电脑上生成的版本为准。
+{
+  // 应用名（Amplify 控制台里显示的名字）
+  "name": "dfw-policy-archive",
+
+  // 环境：preview 先验证，production 对外。每个环境有自己独立的后端数据库。
+  "env": { "production": {}, "preview": {} },
+
+  // 静态站：不需要安装依赖、不需要构建步骤，直接部署仓库根目录。
+  // 控制台里对应：构建命令留空，构建输出目录填 / 。
+  "deploy": {
+    "output_directory": "/"
+  }
+
+  // 注意：本应用没有后端（2026-12-08 架构调整）。
+  // 留言和投票用的 2 号后端属于 link-vault 应用，表和配置都在
+  // link-vault 仓库里；本仓库的 config.js 填那个后端的地址和 key。
+  // migrations/ 里的文件是参考副本，不随本应用部署。
+}
