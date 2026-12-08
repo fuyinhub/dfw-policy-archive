@@ -9,8 +9,11 @@
   var apiKey = cfg.publishableKey || "";
   var enabled = Boolean(apiUrl && apiKey);
 
+  // 注意（2026-12-08 实测）：Data API 的 REST 接口在 /rest/<表名> 下，
+  // 只认 apikey 请求头；多带 Authorization: Bearer <key> 会返回 401，
+  // 路径不带 /rest 会返回 404。
   function apiHeaders(extra) {
-    var h = { "apikey": apiKey, "Authorization": "Bearer " + apiKey };
+    var h = { "apikey": apiKey };
     if (extra) {
       for (var k in extra) { h[k] = extra[k]; }
     }
@@ -50,7 +53,7 @@
       return;
     }
 
-    var votesUrl = apiUrl + "/useful_votes?issue_number=eq." + encodeURIComponent(n) + "&select=id";
+    var votesUrl = apiUrl + "/rest/useful_votes?issue_number=eq." + encodeURIComponent(n) + "&select=id";
 
     // 投票数：只显示接口返回的真实计数，加载前不写数字。
     loadJSON(
@@ -65,7 +68,7 @@
 
     // 已通过审核的留言（新留言默认 pending，审核通过后才出现在这里）。
     loadJSON(
-      apiUrl + "/comments?issue_number=eq." + encodeURIComponent(n) +
+      apiUrl + "/rest/comments?issue_number=eq." + encodeURIComponent(n) +
         "&status=eq.approved&order=created_at.desc&select=id,body,created_at",
       function (rows) {
         if (!Array.isArray(rows) || rows.length === 0) {
@@ -105,7 +108,7 @@
 
     btn.addEventListener("click", function () {
       btn.disabled = true;
-      fetch(apiUrl + "/useful_votes", {
+      fetch(apiUrl + "/rest/useful_votes", {
         method: "POST",
         headers: apiHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
         body: JSON.stringify({ issue_number: parseInt(n, 10) })
@@ -141,7 +144,7 @@
       }
       submit.disabled = true;
       setText(status, "提交中…");
-      fetch(apiUrl + "/comments", {
+      fetch(apiUrl + "/rest/comments", {
         method: "POST",
         headers: apiHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
         body: JSON.stringify({ issue_number: parseInt(n, 10), body: body })
