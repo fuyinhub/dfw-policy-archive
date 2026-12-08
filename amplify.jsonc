@@ -10,9 +10,9 @@
   "env": { "production": {}, "preview": {} },
 
   // 静态站：不需要安装依赖、不需要构建步骤，直接部署仓库根目录。
-  // 控制台里对应：构建命令留空，构建输出目录填 / 。
+  // 注意：output_directory 填 "."（仓库根目录）；填 "/" 会被 Amplify 拒绝部署。
   "deploy": {
-    "output_directory": "/"
+    "output_directory": "."
   }
 
   // 注意：本应用没有后端（2026-12-08 架构调整）。
