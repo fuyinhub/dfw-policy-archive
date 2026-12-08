@@ -1,14 +1,12 @@
 // DFW 华人商家政策速递存档站：后端 Data API 配置
 //
-// 后端未接通时，保持下面两项为空字符串。comments.js 检测到未配置时，
-// 会把留言表单和“这个有用”按钮显示为“即将开通”并禁用，绝不显示假计数。
-//
-// 后端接通后，在有 AWS 凭证的电脑上跑 `aws amplifygen3 backend info --env production`
-// 拿到后端地址和 publishable key，再填入下面两项，然后重新部署。
-//
-// 注意：下面这两个值是公开的（任何人打开网站都能在网页源码里看到），
-// 所以这里只能放 Data API 地址和 publishable key，绝不能放任何密钥、密码或凭证。
+// 留言和“这个有用”走转发接口 dfwProxyUrl（存链接工具服务器上的
+// /api/dfw/*）：浏览器不能直调 Data API——后端只放行存链接工具自己那个站
+// 的来源，DFW 站直接调会被跨域拦住；转发由服务端代调 Data API。
+// dataApiUrl 和 publishableKey 留着给保活 ping 和以后直调的场景用，
+// 它们也是公开值（任何人打开网站都能在网页源码里看到），绝不能放密钥。
 window.DFW_CONFIG = {
   dataApiUrl: "https://link-vault-ly7yya.backend.amplify.app",
+  dfwProxyUrl: "https://link-vault-ly7yya.amplify.app/api/dfw",
   publishableKey: "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiIsImtpZCI6ImFtcGxpZnlnZW4zLWFwaWtleS1obWFjLXYxIn0.eyJqdGkiOiJrLTgzZGQ4MjQ1YWQ5NjVmYWQ5ZjkxNTEwYWU5ZmUyZjhjIiwiaHR0cHM6Ly9hbXBsaWZ5Z2VuMy5hd3MvY2xhaW1zL2FwaWtleV90eXBlIjoicHVibGlzaGFibGUiLCJodHRwczovL2FtcGxpZnlnZW4zLmF3cy9jbGFpbXMvYmFja2VuZF9pZCI6ImItYmJkNmYyOGYiLCJodHRwczovL2FtcGxpZnlnZW4zLmF3cy9jbGFpbXMvYnJhbmNoX2lkIjoiYnItMjY2YjUwMjYiLCJodHRwczovL2FtcGxpZnlnZW4zLmF3cy9jbGFpbXMvd3JhcHBlZC1rZXkiOiJBZ1I0RE03c0VwUnhpM3NUbHFkOUo2RXFxUnByZmZrYmNjR0dqdi1lRXI1b3BNQUFXd0FEQUFwaVlXTnJaVzVrWDJsa0FBcGlMV0ppWkRabU1qaG1BQWxpY21GdVkyaGZhV1FBQzJKeUxUSTJObUkxTURJMkFBTnFkR2tBSW1zdE9ETmtaRGd5TkRWaFpEazJOV1poWkRsbU9URTFNVEJoWlRsbVpUSm1PR01BQVFBUllYZHpMV3R0Y3kxb2FXVnlZWEpqYUhrQUUyRndhV3RsZVMwM05UTXpPVGMzTnpZNE9USUFYTDNoX1dTRk4xS2oyWVRXSGxEb1B2TnFrQkdscnFjVHp1NmpBLUpBY2RZTnprRkIzNlpwOFRGYzAxajE1SFVrSzF1eXExQ1EtNmpXdVFhLW8tNDNyNjhFVUR2Z3BTM3RkQ0dnZF9QOE1kb2s5Qk9hdktyZDF0VE12REYwQWdBQUVBQm5NT3ljdlFzaXE4UkNZX1prZ09Mc0ZvSmlWSm03Z0hPQlNsQ3dGSmh2UVVzc2RicjZKZ2ZPYVBONUtuaExlYVRfX19fX0FBQUFBUUFBQUFBQUFBQUFBQUFBQVFBQUFDQkFYdEx0cFFDMHp5Q3M0OWRwRWdFc2dDWDdqeFpFNjVmUFYwUjFZYjBaVjB1Z3BQU0xzNTR4NllIWXRYeUp1X0kifQ.eVcQ6xWlqobCQWkMqaVBVlNTZOtw9PxZ2is-z1re9k8"
 };

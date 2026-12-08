@@ -1,29 +1,21 @@
 // DFW 华人商家政策速递存档站：匿名留言 + “这个有用”
-// 原生 JS，无依赖。只和 config.js 里的 Data API 地址说话。
-// 后端未接通（config.js 为空）时，留言表单和投票按钮显示“即将开通”并禁用，绝不伪造计数。
+// 原生 JS，无依赖。只和 config.js 里的转发接口说话。
+// 为什么走转发：浏览器不能直调 Data API——后端只放行存链接工具自己那个站
+// 的来源，DFW 站直接调会被浏览器跨域拦住；转发接口在存链接工具的服务器上，
+// 由服务端代调 Data API，并只放行 DFW 站的来源。
+// 后端未接通（config.js 里 dfwProxyUrl 为空）时，留言表单和投票按钮显示
+// “即将开通”并禁用，绝不伪造计数。
 (function () {
   "use strict";
 
   var cfg = (typeof window !== "undefined" && window.DFW_CONFIG) || {};
-  var apiUrl = (cfg.dataApiUrl || "").replace(/\/$/, "");
-  var apiKey = cfg.publishableKey || "";
-  var enabled = Boolean(apiUrl && apiKey);
-
-  // 注意（2026-12-08 实测）：Data API 的 REST 接口在 /rest/<表名> 下，
-  // 只认 apikey 请求头；多带 Authorization: Bearer <key> 会返回 401，
-  // 路径不带 /rest 会返回 404。
-  function apiHeaders(extra) {
-    var h = { "apikey": apiKey };
-    if (extra) {
-      for (var k in extra) { h[k] = extra[k]; }
-    }
-    return h;
-  }
+  var proxy = (cfg.dfwProxyUrl || "").replace(/\/$/, "");
+  var enabled = Boolean(proxy);
 
   function setText(el, s) { if (el) el.textContent = s; }
 
   function loadJSON(url, onOk, onErr) {
-    fetch(url, { headers: apiHeaders() })
+    fetch(url)
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
@@ -53,13 +45,11 @@
       return;
     }
 
-    var votesUrl = apiUrl + "/rest/useful_votes?issue_number=eq." + encodeURIComponent(n) + "&select=id";
-
     // 投票数：只显示接口返回的真实计数，加载前不写数字。
     loadJSON(
-      votesUrl,
-      function (rows) {
-        var c = Array.isArray(rows) ? rows.length : 0;
+      proxy + "/votes?issue_number=" + encodeURIComponent(n),
+      function (data) {
+        var c = data && typeof data.count === "number" ? data.count : 0;
         setText(btn, "这个有用（" + c + "）");
         setText(countEl, "已有 " + c + " 人觉得有用");
       },
@@ -68,10 +58,10 @@
 
     // 已通过审核的留言（新留言默认 pending，审核通过后才出现在这里）。
     loadJSON(
-      apiUrl + "/rest/comments?issue_number=eq." + encodeURIComponent(n) +
-        "&status=eq.approved&order=created_at.desc&select=id,body,created_at",
-      function (rows) {
-        if (!Array.isArray(rows) || rows.length === 0) {
+      proxy + "/comments?issue_number=" + encodeURIComponent(n),
+      function (data) {
+        var rows = data && Array.isArray(data.comments) ? data.comments : [];
+        if (rows.length === 0) {
           var empty = document.createElement("li");
           setText(empty, "暂无留言。");
           list.appendChild(empty);
@@ -108,9 +98,9 @@
 
     btn.addEventListener("click", function () {
       btn.disabled = true;
-      fetch(apiUrl + "/rest/useful_votes", {
+      fetch(proxy + "/votes", {
         method: "POST",
-        headers: apiHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ issue_number: parseInt(n, 10) })
       })
         .then(function (r) {
@@ -120,9 +110,9 @@
           try { localStorage.setItem(votedKey, "1"); } catch (e) { /* 忽略 */ }
           // 成功后重新读一次真实计数，不自己编数字。
           loadJSON(
-            votesUrl,
-            function (rows) {
-              var c = Array.isArray(rows) ? rows.length : 0;
+            proxy + "/votes?issue_number=" + encodeURIComponent(n),
+            function (data) {
+              var c = data && typeof data.count === "number" ? data.count : 0;
               setText(btn, "这个有用（" + c + "）");
               setText(countEl, "已有 " + c + " 人觉得有用");
             },
@@ -142,11 +132,15 @@
         setText(status, "请先写点内容再提交。");
         return;
       }
+      if (body.length > 500) {
+        setText(status, "留言请控制在 500 字以内。");
+        return;
+      }
       submit.disabled = true;
       setText(status, "提交中…");
-      fetch(apiUrl + "/rest/comments", {
+      fetch(proxy + "/comments", {
         method: "POST",
-        headers: apiHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ issue_number: parseInt(n, 10), body: body })
       })
         .then(function (r) {
