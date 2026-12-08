@@ -11,7 +11,11 @@
 
   // 静态站：不需要安装依赖、不需要构建步骤，直接部署仓库根目录。
   // 注意：output_directory 填 "."（仓库根目录）；填 "/" 会被 Amplify 拒绝部署。
+  // 另：install / build 不能留空——留空会沿用应用上存的默认值（npm ci / npm run build），
+  // 纯静态站没有 package.json 会直接失败；所以显式写成无操作命令。
   "deploy": {
+    "install": "echo no dependencies to install",
+    "build": "echo static site, nothing to build",
     "output_directory": "."
   }
 
