@@ -140,7 +140,7 @@ page = f"""<!doctype html>
     <header>
       <h1>DFW 华人商家政策速递</h1>
       <p class=\"subtitle\">往期存档</p>
-      <p class=\"intro\">每周整理德州和联邦政府与小商家相关的新规、截止日期和补助，内容来自官方网站。由 Runtly 整理。</p>
+      <p class=\"intro\">每周整理德州和联邦政府与小商家相关的新规、截止日期和补助，内容来自官方网站。由 <a href=\"https://runtlyaiflow.com\">Runtly</a> 整理。</p>
     </header>
     <section aria-label=\"往期列表\">
 {chr(10).join(cards)}
@@ -148,6 +148,7 @@ page = f"""<!doctype html>
     <footer>
       <p>本内容仅供参考，不构成法律或税务建议，请以官方原文为准。</p>
       <p>联系方式：Runtly 微信，扫码添加</p>
+      <p>Runtly AI 智能前台 — 24 小时中文 AI 帮你接电话、约时间、收定金：<a href=\"https://runtlyaiflow.com\">runtlyaiflow.com</a></p>
       <img class=\"wechat-qr\" src=\"IMG_6888.JPG\" alt=\"Runtly 微信二维码\">
     </footer>
   </main>
