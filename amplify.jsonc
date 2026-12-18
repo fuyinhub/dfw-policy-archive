@@ -15,7 +15,7 @@
   // 纯静态站没有 package.json 会直接失败；所以显式写成无操作命令。
   "deploy": {
     "install": "echo no dependencies to install",
-    "build": "echo static site, nothing to build",
+    "build": "for f in pdf/*.pdf.b64; do [ -e \"$f\" ] && base64 -d \"$f\" > \"${f%.b64}\"; done; echo decoded pdf base64 files",
     "output_directory": "."
   }
 
